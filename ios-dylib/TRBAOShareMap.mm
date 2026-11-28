@@ -11,7 +11,7 @@
 // - Gửi dữ liệu tọa độ lên POST /api/sessions/<code>/update
 // ============================================================================
 
-static NSString *const kShareMapBaseURL = @"https://map.trbao.com"; // Đổi thành URL server của sếp
+static NSString *const kShareMapBaseURL = @"https://trbao-share-map.onrender.com";
 
 struct HeroCoord {
     float x; // Chuẩn hóa 0.0 -> 1.0
