@@ -1,0 +1,12 @@
+{
+  "name": "trbao-share-map",
+  "version": "1.0.0",
+  "description": "TRBAO Share Map web viewer and session relay server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

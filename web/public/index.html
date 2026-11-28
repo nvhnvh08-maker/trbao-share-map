@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TRBAO · Share Map</title>
+  <link rel="stylesheet" href="/home.css?v=2">
+</head>
+<body>
+  <main class="home">
+    <div class="status-row">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="status-text">Trực tuyến</span>
+    </div>
+    <h1>TRBAO · Share Map</h1>
+    <p class="lead">Nhập mã 6 ký tự từ trong app để xem vị trí trận đấu trực tiếp</p>
+
+    <form class="code-form" action="/go" method="get" autocomplete="off">
+      <label class="sr-only" for="codeInput">Mã trận đấu 6 ký tự</label>
+      <input
+        id="codeInput"
+        class="code-input"
+        name="code"
+        maxlength="6"
+        placeholder="A3F9K2"
+        required
+        spellcheck="false"
+        autocapitalize="characters"
+        inputmode="text"
+      >
+      <button class="code-btn" type="submit">Xem trận</button>
+    </form>
+
+    <div id="homeErr" class="home-err" role="alert"></div>
+    <p class="hint">Mã hiển thị trong menu khi bật <b>Chia Sẻ Map</b></p>
+  </main>
+  <script src="/home.js?v=2"></script>
+</body>
+</html>

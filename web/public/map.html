@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TRBAO · Live Map</title>
+  <link rel="stylesheet" href="/home.css?v=2">
+</head>
+<body>
+  <main class="viewer">
+    <div class="viewer-top">
+      <div class="viewer-title">
+        <span class="status-dot" id="liveDot"></span>
+        <span>TRBAO · Live Map</span>
+      </div>
+      <button class="code-pill" id="codePill" type="button" title="Sao chép mã">------</button>
+    </div>
+
+    <div class="map-frame">
+      <canvas id="mapCanvas" width="600" height="600"></canvas>
+    </div>
+
+    <div class="viewer-meta">
+      <span id="statusLabel">Đang đồng bộ dữ liệu</span>
+      <a class="back-link" href="/">Đổi mã khác</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var code = location.pathname.split("/").pop().toUpperCase().slice(0, 6);
+      var pill = document.getElementById("codePill");
+      var statusLabel = document.getElementById("statusLabel");
+      var liveDot = document.getElementById("liveDot");
+      var canvas = document.getElementById("mapCanvas");
+      var ctx = canvas.getContext("2d");
+
+      pill.textContent = code || "------";
+      pill.addEventListener("click", function () {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(code);
+          pill.textContent = "Đã chép";
+          setTimeout(function () { pill.textContent = code; }, 1200);
+        }
+      });
+
+      function drawMap(heroes) {
+        var w = canvas.width;
+        var h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Tactical grid + river diagonal
+        ctx.strokeStyle = "rgba(238, 241, 246, 0.06)";
+        ctx.lineWidth = 1;
+        for (var i = 1; i < 6; i++) {
+          var p = (w / 6) * i;
+          ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, h); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(w, p); ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
+        ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, h); ctx.stroke();
+
+        // Draw heroes (normalized x, y in 0..1)
+        (heroes || []).forEach(function (hero) {
+          var px = Math.max(12, Math.min(w - 12, (hero.x || 0.5) * w));
+          var py = Math.max(12, Math.min(h - 12, (1 - (hero.y || 0.5)) * h));
+          ctx.beginPath();
+          ctx.arc(px, py, 10, 0, Math.PI * 2);
+          ctx.fillStyle = hero.team === 1 ? "#3b82f6" : "#ef4444";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#eef1f6";
+          ctx.stroke();
+
+          if (hero.name) {
+            ctx.fillStyle = "#eef1f6";
+            ctx.font = "500 11px -apple-system, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(hero.name, px, py - 14);
+          }
+        });
+      }
+
+      function poll() {
+        fetch("/api/sessions/" + code + "/snapshot", { cache: "no-store" })
+          .then(function (r) {
+            if (!r.ok) throw new Error("ended");
+            return r.json();
+          })
+          .then(function (data) {
+            liveDot.style.background = "#22c55e";
+            statusLabel.textContent = "Đang theo dõi · " + (data.heroes ? data.heroes.length : 0) + " tướng";
+            drawMap(data.heroes);
+          })
+          .catch(function () {
+            liveDot.style.background = "#ef4444";
+            statusLabel.textContent = "Trận đã kết thúc hoặc mất tín hiệu";
+          });
+      }
+
+      drawMap([]);
+      poll();
+      setInterval(poll, 500);
+    })();
+  </script>
+</body>
+</html>
