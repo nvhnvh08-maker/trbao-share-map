@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: trbao-share-map
+    runtime: node
+    rootDir: web
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
