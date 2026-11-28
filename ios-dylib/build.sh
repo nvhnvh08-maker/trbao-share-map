@@ -9,6 +9,7 @@ xcrun -sdk iphoneos clang++ \
   -fobjc-arc \
   -framework UIKit \
   -framework Foundation \
+  -framework CoreGraphics \
   -install_name "@rpath/TRBAOShareMap.dylib" \
   TRBAOShareMap.mm \
   -o build/TRBAOShareMap.dylib
